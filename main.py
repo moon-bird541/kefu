@@ -3,8 +3,11 @@ from fastapi.middleware.cors import CORSMiddleware  # 👈 新增：导入 CORS 
 from pydantic import BaseModel  # 从 pydantic 导入 BaseModel 基类，用于定义数据模型
 from rag_chain import rag_chat_instance  # 从 rag_chain 模块导入 RAGChat 类的实例
 import vector_store  # 导入 vector_store 模块
+from pathlib import Path
+from fastapi.responses import FileResponse
 
 app = FastAPI(title="RAG Chat API", version="1.0")  # 创建 FastAPI 应用实例
+BASE_DIR = Path(__file__).resolve().parent
 
 # 👈 新增：配置跨域资源共享 (CORS)
 app.add_middleware(
@@ -23,6 +26,16 @@ class ChatRequest(BaseModel):  # 定义聊天请求的数据模型
 class ChatResponse(BaseModel):  # 定义聊天响应的数据模型
     answer: str
     sources: list
+
+
+@app.get("/", response_class=FileResponse)
+async def blog_home():
+    return FileResponse(BASE_DIR / "blog.html")
+
+
+@app.get("/chat-ui", response_class=FileResponse)
+async def chat_ui():
+    return FileResponse(BASE_DIR / "index.html")
 
 
 @app.post("/chat", response_model=ChatResponse)  # 定义 POST 方法的 /chat 接口

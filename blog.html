@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>木舟手记 | 个人博客</title>
+    <style>
+        :root {
+            --bg: #f5efe6;
+            --panel: rgba(255, 250, 242, 0.9);
+            --text: #2d241f;
+            --muted: #75655d;
+            --line: rgba(83, 58, 43, 0.12);
+            --primary: #bf6c3d;
+            --primary-deep: #8a4b28;
+            --accent: #28536b;
+            --shadow: 0 20px 60px rgba(86, 62, 45, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            color: var(--text);
+            font-family: "Georgia", "Noto Serif SC", "Songti SC", serif;
+            background:
+                radial-gradient(circle at top left, rgba(191, 108, 61, 0.22), transparent 28%),
+                radial-gradient(circle at 85% 15%, rgba(40, 83, 107, 0.16), transparent 24%),
+                linear-gradient(180deg, #f6eee3 0%, #f4ede4 32%, #efe5d8 100%);
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(45, 36, 31, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(45, 36, 31, 0.025) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .page {
+            width: min(1120px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 28px 0 48px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 16px 0 28px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 48px;
+            height: 48px;
+            place-items: center;
+            border-radius: 16px;
+            color: #fff7ef;
+            font-size: 24px;
+            background: linear-gradient(135deg, var(--primary) 0%, #dfab75 100%);
+            box-shadow: 0 12px 24px rgba(191, 108, 61, 0.28);
+        }
+
+        .brand-copy h1 {
+            font-size: 1.3rem;
+            letter-spacing: 0.08em;
+        }
+
+        .brand-copy p,
+        .nav a,
+        .meta,
+        .section-lead,
+        .post-meta,
+        .footer-note {
+            color: var(--muted);
+        }
+
+        .brand-copy p {
+            margin-top: 4px;
+            font-size: 0.92rem;
+        }
+
+        .nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            font-size: 0.95rem;
+        }
+
+        .nav a {
+            position: relative;
+            padding-bottom: 4px;
+        }
+
+        .nav a::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: var(--primary);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.25s ease;
+        }
+
+        .nav a:hover::after {
+            transform: scaleX(1);
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .hero-card,
+        .card,
+        .post-card,
+        .about-card,
+        .quote-card {
+            border: 1px solid var(--line);
+            background: var(--panel);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(12px);
+        }
+
+        .hero-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 32px;
+            padding: 44px;
+        }
+
+        .hero-card::after {
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -30px;
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, rgba(191, 108, 61, 0.26), transparent 70%);
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 22px;
+            padding: 8px 14px;
+            border: 1px solid rgba(191, 108, 61, 0.16);
+            border-radius: 999px;
+            color: var(--primary-deep);
+            background: rgba(255, 255, 255, 0.68);
+            font-size: 0.86rem;
+        }
+
+        .hero-title {
+            max-width: 620px;
+            margin-bottom: 20px;
+            font-size: clamp(2.8rem, 6vw, 5rem);
+            line-height: 0.95;
+        }
+
+        .hero-summary {
+            max-width: 620px;
+            color: #4f433d;
+            font-size: 1.08rem;
+            line-height: 1.8;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 28px;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 22px;
+            border-radius: 999px;
+            font-size: 0.96rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .button.primary {
+            color: #fff7ef;
+            background: var(--text);
+            box-shadow: 0 16px 30px rgba(45, 36, 31, 0.18);
+        }
+
+        .button.secondary {
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.68);
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+        }
+
+        .hero-side {
+            display: grid;
+            gap: 24px;
+        }
+
+        .card,
+        .about-card,
+        .quote-card {
+            border-radius: 28px;
+            padding: 26px;
+        }
+
+        .card h3,
+        .about-card h3,
+        .quote-card h3 {
+            margin-bottom: 12px;
+            font-size: 1.05rem;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .metric strong {
+            display: block;
+            color: var(--primary-deep);
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .metric span {
+            display: block;
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .section {
+            margin-top: 34px;
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .section-title {
+            margin-bottom: 4px;
+            font-size: 1.8rem;
+        }
+
+        .section-lead {
+            max-width: 700px;
+            line-height: 1.7;
+        }
+
+        .posts {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .post-card {
+            display: flex;
+            flex-direction: column;
+            min-height: 280px;
+            border-radius: 26px;
+            padding: 26px;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .post-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 24px 60px rgba(86, 62, 45, 0.18);
+        }
+
+        .post-tag {
+            margin-bottom: 14px;
+            color: var(--accent);
+            font-size: 0.82rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .post-card h3 {
+            margin-bottom: 12px;
+            font-size: 1.35rem;
+            line-height: 1.35;
+        }
+
+        .post-card p {
+            flex: 1;
+            color: #544842;
+            line-height: 1.8;
+        }
+
+        .post-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+            font-size: 0.9rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .topic-list,
+        .timeline {
+            display: grid;
+            gap: 14px;
+            margin-top: 10px;
+            list-style: none;
+        }
+
+        .topic-list li,
+        .timeline li {
+            padding: 14px 16px;
+            border: 1px solid rgba(83, 58, 43, 0.08);
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.62);
+            line-height: 1.7;
+        }
+
+        .timeline strong {
+            display: block;
+            margin-bottom: 4px;
+            color: var(--primary-deep);
+        }
+
+        .quote-card blockquote {
+            color: #453933;
+            font-size: 1.35rem;
+            line-height: 1.7;
+        }
+
+        .quote-card footer {
+            margin-top: 16px;
+            color: var(--muted);
+        }
+
+        .about-text {
+            color: #4f433d;
+            line-height: 1.9;
+        }
+
+        .footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-top: 34px;
+            padding: 26px 0 10px;
+            border-top: 1px solid var(--line);
+        }
+
+        .footer-note {
+            line-height: 1.7;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .footer-links a {
+            padding: 10px 14px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.68);
+        }
+
+        @keyframes floatIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-card,
+        .hero-side .card,
+        .hero-side .quote-card,
+        .post-card,
+        .about-card {
+            animation: floatIn 0.8s ease both;
+        }
+
+        .post-card:nth-child(2) {
+            animation-delay: 0.08s;
+        }
+
+        .post-card:nth-child(3) {
+            animation-delay: 0.16s;
+        }
+
+        @media (max-width: 960px) {
+            .hero,
+            .grid-2,
+            .posts {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-card {
+                padding: 32px 26px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .page {
+                width: min(100% - 20px, 1120px);
+                padding-top: 18px;
+            }
+
+            .topbar,
+            .section-head,
+            .footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .hero-title {
+                font-size: 2.6rem;
+            }
+
+            .meta-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body id="top">
+    <div class="page">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark">木</div>
+                <div class="brand-copy">
+                    <h1>木舟手记</h1>
+                    <p>记录写作、技术、设计与日常观察的个人博客</p>
+                </div>
+            </div>
+            <nav class="nav">
+                <a href="#posts">文章</a>
+                <a href="#topics">专题</a>
+                <a href="#about">关于我</a>
+                <a href="/chat-ui">智能助手</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero">
+                <article class="hero-card">
+                    <div class="eyebrow">个人空间 · 持续更新</div>
+                    <h2 class="hero-title">把想法写下来，慢慢变成自己的作品。</h2>
+                    <p class="hero-summary">
+                        这是一个偏安静、偏长期主义的博客首页。你可以在这里放你的文章、项目复盘、阅读摘记，
+                        也可以把它当成你的数字名片，让访客一眼知道你是谁、最近在做什么、接下来又打算走向哪里。
+                    </p>
+                    <div class="hero-actions">
+                        <a class="button primary" href="#posts">开始阅读</a>
+                        <a class="button secondary" href="#about">认识一下我</a>
+                    </div>
+                </article>
+
+                <aside class="hero-side">
+                    <section class="card">
+                        <p class="meta">本月更新节奏</p>
+                        <div class="meta-grid">
+                            <div class="metric">
+                                <strong>12</strong>
+                                <span>篇文章草稿</span>
+                            </div>
+                            <div class="metric">
+                                <strong>5</strong>
+                                <span>个长期专题</span>
+                            </div>
+                            <div class="metric">
+                                <strong>3</strong>
+                                <span>个在做项目</span>
+                            </div>
+                            <div class="metric">
+                                <strong>∞</strong>
+                                <span>持续记录中</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="quote-card">
+                        <h3>一句近况</h3>
+                        <blockquote>
+                            “最近在重新整理自己的知识系统，想把每一次输入都变成能留下来的表达。”
+                        </blockquote>
+                        <footer>适合放你此刻的状态、信条或博客宣言。</footer>
+                    </section>
+                </aside>
+            </section>
+
+            <section class="section" id="posts">
+                <div class="section-head">
+                    <div>
+                        <h2 class="section-title">最新文章</h2>
+                        <p class="section-lead">先用三篇代表性的内容撑起博客首页。后面你只需要把标题、摘要和日期替换成你自己的真实内容。</p>
+                    </div>
+                </div>
+                <div class="posts">
+                    <article class="post-card">
+                        <div class="post-tag">Writing</div>
+                        <h3>我为什么开始认真写博客，而不是继续把想法散落在收藏夹里</h3>
+                        <p>写作不是为了“看起来在成长”，而是为了真正留下结构化思考。把零散输入整理成文章，是我重新掌控注意力的开始。</p>
+                        <div class="post-meta">
+                            <span>2026.04.10</span>
+                            <span>6 分钟阅读</span>
+                        </div>
+                    </article>
+
+                    <article class="post-card">
+                        <div class="post-tag">Tech</div>
+                        <h3>用 FastAPI 做个人网站的第一步：让服务端不只返回接口，也能承载表达</h3>
+                        <p>以前这个项目更像一个工具页面，这次我把它往“可被访问、可被理解、可持续扩展”的个人博客方向推进，先建立首页与内容结构。</p>
+                        <div class="post-meta">
+                            <span>2026.04.09</span>
+                            <span>8 分钟阅读</span>
+                        </div>
+                    </article>
+
+                    <article class="post-card">
+                        <div class="post-tag">Life</div>
+                        <h3>最近喜欢的三种生活感：慢一点、深一点、留下痕迹一点</h3>
+                        <p>博客对我最大的意义，也许不是发布，而是提醒自己认真感受、认真记录、认真完成。哪怕只是一个普通周末，也值得被写下来。</p>
+                        <div class="post-meta">
+                            <span>2026.04.05</span>
+                            <span>4 分钟阅读</span>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="section grid-2" id="topics">
+                <article class="about-card">
+                    <h3>正在写的专题</h3>
+                    <p class="section-lead">专题区域适合沉淀你的长期方向，而不是只展示最新动态。</p>
+                    <ul class="topic-list">
+                        <li>个人成长系统：如何整理输入、形成输出，并保持稳定节奏。</li>
+                        <li>开发笔记：记录我在 FastAPI、前端页面和 AI 应用中的真实踩坑。</li>
+                        <li>阅读与电影：那些真正让我停下来思考的书、文章和镜头。</li>
+                    </ul>
+                </article>
+
+                <article class="about-card">
+                    <h3>博客时间线</h3>
+                    <ul class="timeline">
+                        <li><strong>现在</strong>把旧项目改造成一个真正能展示个人表达的博客。</li>
+                        <li><strong>下一步</strong>接入文章详情页、文章列表数据和后台管理能力。</li>
+                        <li><strong>长期目标</strong>让这里逐渐成为我的作品集、思考库和个人品牌主页。</li>
+                    </ul>
+                </article>
+            </section>
+
+            <section class="section" id="about">
+                <article class="about-card">
+                    <div class="section-head">
+                        <div>
+                            <h2 class="section-title">关于我</h2>
+                            <p class="section-lead">这里建议换成你自己的介绍，比如你的职业、兴趣、擅长方向，以及你希望这个博客传递什么样的气质。</p>
+                        </div>
+                    </div>
+                    <p class="about-text">
+                        你好，我是这座博客的主人。喜欢把抽象的念头做成具体的页面，也喜欢把生活里的细小感受写成可回看的句子。
+                        我相信长期积累的力量，所以想把这个站点当成一个持续生长的地方。技术、写作、审美、日常观察，
+                        最后都会在这里汇合。
+                    </p>
+                </article>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p class="footer-note">木舟手记 © 2026<br>可以继续扩展成文章详情页、分类页、留言页和后台发布系统。</p>
+            <div class="footer-links">
+                <a href="mailto:hello@example.com">Email</a>
+                <a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="#top">回到顶部</a>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
